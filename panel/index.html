@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<meta name="theme-color" content="#FFE3CF">
+<title>Mi posada</title>
+<link rel="icon" href="../recursos/icono.svg">
+<link rel="apple-touch-icon" href="../recursos/icono-180.png">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Mi posada">
+<link rel="stylesheet" href="panel.css">
+<script>try{var a=JSON.parse(localStorage.getItem('mi-posada-aspecto')||'{}'),r=document.documentElement,o=a.tema==='oscuro'||(a.tema==='sistema'&&matchMedia('(prefers-color-scheme: dark)').matches);r.dataset.tema=o?'oscuro':'claro';if(a.color)r.dataset.color=a.color;if(a.letra)r.dataset.letra=a.letra}catch(e){}</script>
+</head>
+<body>
+<div id="lado">
+  <p id="posada"></p>
+  <button type="button" id="instalar" hidden>Agregarlo al celular</button>
+  <button type="button" id="salir">Salir</button>
+  <nav aria-label="Secciones">
+    <a href="#hoy">Hoy</a><a href="#lugar">¿Lugar?</a><a href="#calendario">Calendario</a><a href="#consultas">Consultas</a><a href="#numeros">Números</a><a href="#asistente">Asistente</a>
+  </nav>
+  <svg class="cerro" viewBox="0 0 240 150" preserveAspectRatio="none" aria-hidden="true">
+    <path fill="#A8452F" d="M0 70 40 38 78 60 130 12 176 52 206 34 240 58V150H0z"/>
+    <path fill="#9A6500" d="M0 94 44 66 84 84 132 46 180 80 240 78V150H0z"/>
+    <path fill="#3F6E5C" d="M0 116 50 94 92 108 138 78 186 106 240 100V150H0z"/>
+    <path fill="#6A4C9C" d="M0 136 56 118 100 130 146 108 194 130 240 122V150H0z"/>
+  </svg>
+</div>
+<div id="cuerpo">
+  <p id="aviso" role="status"></p>
+  <main id="main" tabindex="-1"></main>
+</div>
+<dialog id="dialogo" aria-labelledby="dt"><h2 id="dt"></h2><p id="dp"></p><blockquote id="dq"></blockquote><p id="dn"></p><div class="botones" id="db"></div></dialog>
+<dialog id="charla" aria-labelledby="quien"><div class="tapa"><h2 id="quien"></h2><button type="button" id="cerrar">Cerrar</button></div><ol id="mensajes"></ol></dialog>
+<noscript>Para ver Mi posada hay que tener JavaScript activado.</noscript>
+<script type="module" src="panel.js"></script>
+</body></html>

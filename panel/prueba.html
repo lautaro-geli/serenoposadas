@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="es-AR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="robots" content="noindex,nofollow">
+<meta name="referrer" content="no-referrer">
+<title>Prueba de conexión</title>
+<style>
+@font-face{font-family:Asap;src:url(../recursos/asap-400.woff2);font-weight:400}
+@font-face{font-family:Asap;src:url(../recursos/asap-600.woff2);font-weight:600}
+@font-face{font-family:Sansita;src:url(../recursos/sansita-700.woff2);font-weight:700}
+body{margin:0;background:#FFE3CF;color:#141B3C;font:400 18px/1.5 Asap,sans-serif}
+main{max-width:34rem;margin:0 auto;padding:2rem 1.25rem}
+h1{font:700 2rem/1.15 Sansita,serif;margin:0 0 1.25rem}
+label{font-weight:600}
+input{box-sizing:border-box;width:100%;font:inherit;padding:.7rem;margin:.35rem 0 .9rem;border:2px solid #141B3C;background:#fff;color:inherit}
+button{font:600 1.1rem Asap,sans-serif;padding:.85rem 1.4rem;border:0;border-radius:4px;background:#141B3C;color:#fff;cursor:pointer}
+:focus-visible{outline:3px solid #B4481A;outline-offset:3px}
+#estado{font:700 1.5rem/1.25 Sansita,serif;margin:1.75rem 0 .5rem}
+#detalle{white-space:pre-line;overflow-wrap:anywhere;margin:0}
+</style>
+</head>
+<body><main>
+<h1>Prueba de conexión</h1>
+<form id="f">
+<label for="u">Dirección del script (termina en /exec)</label>
+<input id="u" type="url" inputmode="url" autocomplete="off" required>
+<button>Probar</button>
+</form>
+<div role="status"><p id="estado"></p><p id="detalle"></p></div>
+<div id="cel" hidden><p><label for="link">Abrí este link en el celular:</label></p><input id="link" readonly></div>
+</main>
+<script>
+const $=id=>document.getElementById(id);
+const VALIDA=/^https:\/\/script\.google\.com\/macros\/s\/[\w-]+\/exec$/;
+async function pedir(url,op){
+  const c=new AbortController(),t=setTimeout(()=>c.abort(),30000),ini=Date.now();
+  try{
+    const r=await fetch(url,{...op,credentials:'omit',signal:c.signal});
+    const txt=await r.text();let d;
+    try{d=JSON.parse(txt)}catch{throw Error('contestó, pero no es nuestro script (revisar “Cualquier persona”)')}
+    if(!d.ok)throw Error('contestó otra cosa');
+    return {d,s:((Date.now()-ini)/1000).toFixed(1)};
+  }catch(e){throw e.name==='AbortError'?Error('no contestó en 30 segundos'):e}
+  finally{clearTimeout(t)}
+}
+async function probar(){
+  const url=$('u').value.trim();
+  $('detalle').textContent='';$('cel').hidden=true;
+  if(!VALIDA.test(url)){$('estado').textContent='Esa dirección no sirve';$('detalle').textContent='Tiene que empezar con https://script.google.com/macros/s/ y terminar en /exec';return}
+  history.replaceState(null,'','#'+encodeURIComponent(url));
+  $('estado').textContent='Probando…';
+  const cod=String(Date.now()),lin=[];let bien=true;
+  for(const [nom,u,op] of [['Leer',url+'?t='+cod,{}],['Mandar',url,{method:'POST',headers:{'Content-Type':'text/plain;charset=utf-8'},body:JSON.stringify({codigo:cod})}]]){
+    try{
+      const {d,s}=await pedir(u,op);
+      if(nom==='Mandar'&&d.codigo!==cod)throw Error('el dato no llegó');
+      lin.push(nom+': bien, en '+s+' segundos');
+    }catch(e){bien=false;lin.push(nom+': falló ('+e.message+')')}
+    $('detalle').textContent=lin.join('\n');
+  }
+  $('estado').textContent=bien?'Anda':'No anda';
+  if(bien){$('link').value=location.href;$('cel').hidden=false}
+}
+$('f').onsubmit=e=>{e.preventDefault();probar()};
+$('link').onfocus=e=>e.target.select();
+if(location.hash.length>1){try{$('u').value=decodeURIComponent(location.hash.slice(1));probar()}catch{}}
+</script>
+</body></html>
